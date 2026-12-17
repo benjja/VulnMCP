@@ -4,6 +4,13 @@ All notable changes to VulnMCP will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [Unreleased]
+
+### Added
+
+- Optional bearer-token protection for the HTTP transports via `VULNMCP_AUTH_TOKEN` (comma-separated for several tokens, compared in constant time). stdio is unaffected. `VULNMCP_REQUIRE_AUTH=true` makes the server refuse to start without a token.
+- `Dockerfile` and `docker-compose.yml` for HTTP deployments behind a reverse proxy, with persistent volumes for the model cache and the GCVE registry.
+
 ## [2.0.0] - 2026-08-30
 
 ### Added

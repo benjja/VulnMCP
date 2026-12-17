@@ -9,7 +9,7 @@ def clean_state(monkeypatch):
     """Reset lookup's cached session/client and clear VulnMCP env overrides."""
     monkeypatch.setattr(lookup, "_session", None)
     monkeypatch.setattr(lookup, "_client", None)
-    for var in ("VULNMCP_LOOKUP_URL", "VULNMCP_CPE_GUESSER_URL", "VULNMCP_API_KEY"):
+    for var in ("VULNMCP_LOOKUP_URL", "VULNMCP_CPE_GUESSER_URL", "VULNMCP_API_KEY", "VULNMCP_AUTH_TOKEN", "VULNMCP_REQUIRE_AUTH"):
         monkeypatch.delenv(var, raising=False)
 
 

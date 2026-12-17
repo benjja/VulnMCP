@@ -1,0 +1,14 @@
+.git
+.github
+.gcve
+.venv
+**/__pycache__
+**/*.pyc
+.mypy_cache
+.pytest_cache
+dist
+docs
+prompts
+tests
+Dockerfile
+docker-compose*.yml
