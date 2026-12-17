@@ -1,0 +1,51 @@
+services:
+  vulnmcp:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        # "cuda" for the GPU torch build; empty for CPU-only.
+        POETRY_EXTRAS: ${POETRY_EXTRAS:-}
+    environment:
+      # Public URL, routed by the reverse proxy to port 8000 in the container.
+      # The MCP endpoint is served at <URL>/mcp.
+      - SERVICE_URL_VULNMCP_8000
+      - FASTMCP_PORT=8000
+      - FASTMCP_LOG_LEVEL=${FASTMCP_LOG_LEVEL:-INFO}
+      - FASTMCP_STATELESS_HTTP=${FASTMCP_STATELESS_HTTP:-false}
+      - VULNMCP_LOOKUP_URL=${VULNMCP_LOOKUP_URL:-https://vulnerability.circl.lu}
+      - VULNMCP_CPE_GUESSER_URL=${VULNMCP_CPE_GUESSER_URL:-https://cpe-guesser.cve-search.org}
+      # Optional: only needed for authenticated actions (e.g. creating sightings).
+      - VULNMCP_API_KEY=${VULNMCP_API_KEY:-}
+      # Optional: Hugging Face token for higher download rate limits.
+      - HF_TOKEN=${HF_TOKEN:-}
+    volumes:
+      # Downloaded transformer models (several GB) survive redeploys.
+      - vulnmcp-models:/data/huggingface
+      # Cached, signature-verified GCVE registry.
+      - vulnmcp-gcve:/app/.gcve
+    expose:
+      - "8000"
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - |
+          import os, sys, urllib.request, urllib.error
+          try:
+              urllib.request.urlopen(f"http://127.0.0.1:{os.environ.get('FASTMCP_PORT', '8000')}/mcp", timeout=4)
+          except urllib.error.HTTPError:
+              pass
+          except Exception:
+              sys.exit(1)
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 60s
+    restart: unless-stopped
+    stop_grace_period: 20s
+
+volumes:
+  vulnmcp-models:
+  vulnmcp-gcve:
