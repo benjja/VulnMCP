@@ -4,6 +4,10 @@ Set ``VULNMCP_AUTH_TOKEN`` to require ``Authorization: Bearer <token>`` on
 every HTTP request. Several tokens may be given, comma-separated (e.g. to
 rotate one without downtime). Unset or empty leaves the server open, which
 is the right default for the stdio transport and local development.
+
+Set ``VULNMCP_REQUIRE_AUTH`` to a true value (``1``, ``true``, ``yes``) to
+fail closed: the server then refuses to start without a token instead of
+silently serving unauthenticated requests.
 """
 
 from __future__ import annotations
@@ -14,6 +18,7 @@ import os
 from fastmcp.server.auth import AccessToken, TokenVerifier
 
 AUTH_TOKEN_ENV = "VULNMCP_AUTH_TOKEN"
+REQUIRE_AUTH_ENV = "VULNMCP_REQUIRE_AUTH"
 
 
 def configured_tokens() -> list[str]:
@@ -43,7 +48,23 @@ class BearerTokenVerifier(TokenVerifier):
         return AccessToken(token=token, client_id="vulnmcp", scopes=[])
 
 
+def auth_required() -> bool:
+    """Whether ``VULNMCP_REQUIRE_AUTH`` demands a token."""
+    value = os.environ.get(REQUIRE_AUTH_ENV, "").strip().lower()
+    return value in {"1", "true", "yes"}
+
+
 def get_auth() -> BearerTokenVerifier | None:
-    """Build the verifier from the environment, or None if no token is set."""
+    """Build the verifier from the environment, or None if no token is set.
+
+    Raises RuntimeError when ``VULNMCP_REQUIRE_AUTH`` is set but no token is.
+    """
     tokens = configured_tokens()
-    return BearerTokenVerifier(tokens) if tokens else None
+    if tokens:
+        return BearerTokenVerifier(tokens)
+    if auth_required():
+        raise RuntimeError(
+            f"{REQUIRE_AUTH_ENV} is set but {AUTH_TOKEN_ENV} is empty; "
+            "refusing to start without authentication"
+        )
+    return None

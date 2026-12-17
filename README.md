@@ -67,7 +67,7 @@ Set `VULNMCP_AUTH_TOKEN` to require a bearer token on every HTTP request; client
 
 ### Docker
 
-`docker compose up -d --build` builds the image (CPU torch; set `POETRY_EXTRAS=cuda` for the GPU build) and serves the HTTP transport at `/mcp` on port 8000 inside the container. The port is only exposed to the Compose network, for a reverse proxy in front. Downloaded models and the GCVE registry are kept in named volumes. Configuration is done through the environment variables below.
+`docker compose up -d --build` builds the image (CPU torch; set `POETRY_EXTRAS=cuda` for the GPU build) and serves the HTTP transport at `/mcp` on port 8000 inside the container. The port is only exposed to the Compose network, for a reverse proxy in front. Downloaded models and the GCVE registry are kept in named volumes. Configuration is done through the environment variables below; the Compose file sets `VULNMCP_REQUIRE_AUTH=true`, so the container does not start without `VULNMCP_AUTH_TOKEN`.
 
 ## Available tools
 
@@ -190,6 +190,7 @@ claude mcp list
 | `VULNMCP_CPE_GUESSER_URL` | Base URL for the cpe-guesser API | `https://cpe-guesser.cve-search.org` |
 | `VULNMCP_API_KEY` | API key used for authenticated actions such as creating sightings | _(unset)_ |
 | `VULNMCP_AUTH_TOKEN` | Bearer token(s), comma-separated, required on the HTTP transports (`Authorization: Bearer <token>`). Unset leaves the server open; stdio is never affected. | _(unset)_ |
+| `VULNMCP_REQUIRE_AUTH` | `true` makes the server refuse to start when `VULNMCP_AUTH_TOKEN` is empty (set in `docker-compose.yml`) | _(unset)_ |
 
 ## Contributing
 

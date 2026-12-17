@@ -29,6 +29,25 @@ def test_blank_token_means_no_auth(monkeypatch, value):
     assert auth.get_auth() is None
 
 
+@pytest.mark.parametrize("value", ["1", "true", "YES", " True "])
+def test_require_auth_without_token_fails(monkeypatch, value):
+    monkeypatch.setenv("VULNMCP_REQUIRE_AUTH", value)
+    with pytest.raises(RuntimeError, match="VULNMCP_AUTH_TOKEN"):
+        auth.get_auth()
+
+
+@pytest.mark.parametrize("value", ["", "0", "false", "no"])
+def test_require_auth_off(monkeypatch, value):
+    monkeypatch.setenv("VULNMCP_REQUIRE_AUTH", value)
+    assert auth.get_auth() is None
+
+
+def test_require_auth_with_token(monkeypatch):
+    monkeypatch.setenv("VULNMCP_REQUIRE_AUTH", "true")
+    monkeypatch.setenv("VULNMCP_AUTH_TOKEN", "s3cret")
+    assert auth.get_auth() is not None
+
+
 def test_comma_separated_tokens(monkeypatch):
     monkeypatch.setenv("VULNMCP_AUTH_TOKEN", " old-token , new-token ,")
     assert auth.configured_tokens() == ["old-token", "new-token"]
