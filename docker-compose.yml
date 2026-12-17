@@ -15,6 +15,10 @@ services:
       - FASTMCP_STATELESS_HTTP=${FASTMCP_STATELESS_HTTP:-false}
       - VULNMCP_LOOKUP_URL=${VULNMCP_LOOKUP_URL:-https://vulnerability.circl.lu}
       - VULNMCP_CPE_GUESSER_URL=${VULNMCP_CPE_GUESSER_URL:-https://cpe-guesser.cve-search.org}
+      # Bearer token clients must send (Authorization: Bearer <token>).
+      # A random 64-character value is generated on first deploy; replace it
+      # or add more, comma-separated, to rotate tokens without downtime.
+      - VULNMCP_AUTH_TOKEN=${SERVICE_PASSWORD_64_VULNMCPTOKEN}
       # Optional: only needed for authenticated actions (e.g. creating sightings).
       - VULNMCP_API_KEY=${VULNMCP_API_KEY:-}
       # Optional: Hugging Face token for higher download rate limits.
